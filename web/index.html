@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Seoul Trip demo</title>
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Seoul">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="top">
+    <div class="crumbs"><span class="crumb-root">🇰🇷 Seoul Trip demo</span><span class="sep">/</span><span id="crumb"></span><span id="sync"></span></div>
+    <div class="page-head"><div id="page-icon">✨</div><h1 id="title">Seoul</h1></div>
+  </header>
+
+  <main id="main"></main>
+  <div id="map-wrap" hidden>
+    <div id="map"></div>
+    <div id="map-top"></div>
+    <div id="map-ctrls"><button id="add-pin" aria-label="Add a place"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M20.5 3.5L3.8 10.6c-.6.3-.5 1.1.1 1.3l6.6 1.6 1.6 6.6c.2.6 1 .7 1.3.1z" fill="currentColor"/></svg></button></div>
+    <div id="store-hint" class="map-hint" hidden>Zoom in to see stores</div>
+    <div id="msheet" data-detent="peek"><div id="msheet-handle"><div class="grabber"></div></div>
+      <form class="sbar" data-sform><input id="q-map" type="search" placeholder="Search our places or Naver" enterkeyhint="search" autocomplete="off" autocorrect="off"><button type="button" id="q-cancel" hidden>Cancel</button></form>
+      <div id="msheet-body"></div></div>
+  </div>
+  <div id="fsheet" hidden><div class="fpanel"><div id="fsheet-body"></div></div></div>
+
+  <nav id="tabs">
+    <button data-view="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5 5.1 1.9-5.1 1.9-1.9 5-1.9-5L5 10.4l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>AI Itinerary</button>
+    <button data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>Map</button>
+    <button data-view="nearby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-6.5-5.8-6.5-10.5a6.5 6.5 0 0113 0c0 4.7-6.5 10.5-6.5 10.5z"/><circle cx="12" cy="10" r="2.3"/></svg>Nearby</button>
+    <button data-view="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>Lists</button>
+    <button data-view="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>Info</button>
+  </nav>
+
+  <div id="toast" hidden></div>
+  <div id="lightbox" hidden></div>
+  <div id="phrase" hidden></div>
+  <dialog id="who">
+    <form method="dialog">
+      <button type="button" class="dlg-x" data-dlgclose aria-label="Close">✕</button>
+      <p><strong>Who's using this phone?</strong><br><span class="muted">Shown next to the places you tick off.</span></p>
+      <input id="who-name" placeholder="Your name" autocomplete="given-name" required>
+      <button class="btn primary" value="ok">Save</button>
+    </form>
+  </dialog>
+
+  <dialog id="item">
+    <form method="dialog">
+      <input id="item-text" placeholder="Item">
+      <input id="item-note" placeholder="Note (optional)">
+      <div class="actions">
+        <button class="btn primary" value="save">Save</button>
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn" value="delete" style="color:var(--accent)">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

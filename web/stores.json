@@ -1,0 +1,38 @@
+{
+ "demo1": {
+  "b": "cu",
+  "n": "CU (sample 1)",
+  "lat": 37.5672,
+  "lng": 126.9801
+ },
+ "demo2": {
+  "b": "gs25",
+  "n": "GS25 (sample 2)",
+  "lat": 37.5641,
+  "lng": 126.9812
+ },
+ "demo3": {
+  "b": "7eleven",
+  "n": "7-Eleven (sample 3)",
+  "lat": 37.5655,
+  "lng": 126.9752
+ },
+ "demo4": {
+  "b": "oliveyoung",
+  "n": "Olive Young (sample 4)",
+  "lat": 37.5636,
+  "lng": 126.9846
+ },
+ "demo5": {
+  "b": "daiso",
+  "n": "Daiso (sample 5)",
+  "lat": 37.5609,
+  "lng": 126.9858
+ },
+ "demo6": {
+  "b": "emart24",
+  "n": "emart24 (sample 6)",
+  "lat": 37.5702,
+  "lng": 126.984
+ }
+}
