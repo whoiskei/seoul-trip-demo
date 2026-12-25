@@ -1,6 +1,6 @@
 // Offline cache: app shell + Leaflet up front, map tiles and place photos as you view them.
 // Sheet data is not cached here; app.js keeps the last copy in localStorage.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'snapshot.json', 'photos.json', 'stores.json', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-512.png',
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
       const hit = await c.match(e.request);
       if (hit) return hit;
       const res = await fetch(e.request);
-      if (res.ok) c.put(e.request, res.clone());
+      if (res.ok) c.put(e.request, res.clone()).catch(() => {});   // the tile still shows if it can't be saved
       return res;
     }));
     return;

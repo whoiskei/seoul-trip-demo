@@ -221,7 +221,7 @@ details.settings[open] > summary::after { transform: rotate(90deg); }
 .addr { font-size: 16px; }
 .taxi { padding: 14px; }
 
-/* ---------- AI itinerary "agent" header ---------- */
+/* ---------- plan header header ---------- */
 .agent { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; }
 .doodle { flex: none; width: 54px; height: 54px; color: var(--text); }
 .bubble { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 0; }
@@ -333,7 +333,7 @@ body.is-map header#top { display: none; }
 #map-ctrls { position: absolute; right: 10px; top: 58px; z-index: 900; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden;
   background: var(--ios-material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--ios-shadow); }
 #map-ctrls button { width: 44px; height: 44px; border: 0; background: none; color: var(--ios-blue); display: grid; place-items: center; }
-.leaflet-top.leaflet-right { top: 108px; }
+.leaflet-top.leaflet-right { top: 154px; }
 .leaflet-control-attribution { font-size: 9px; background: var(--ios-material) !important; border-radius: 4px; margin-right: 10px !important; }
 .map-hint { position: absolute; left: 50%; transform: translateX(-50%); top: 58px; z-index: 900; background: var(--ios-material); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   color: var(--ios-label); font: 500 13px -apple-system, sans-serif; padding: 7px 12px; border-radius: 15px; box-shadow: var(--ios-shadow); }

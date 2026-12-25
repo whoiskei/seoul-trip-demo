@@ -63,12 +63,15 @@ function seoulToday() {
 }
 
 // ---------- Naver links ----------
-// Both open the Naver Map app. Directions: no start point = from where you are now.
+// Phones open the Naver Map app. Directions: no start point = from where you are now.
+// Computers have no app to open, so they get Naver Map's website instead.
+const ON_PHONE = /iPhone|iPad|Android/i.test(navigator.userAgent);
+const webMapUrl = p => `https://map.naver.com/p/search/${enc(p.kr || p.name)}`;
 const appName = () => enc(location.hostname || 'seoul-trip');
-const goUrl = (p, mode = 'public') =>
+const goUrl = (p, mode = 'public') => !ON_PHONE ? webMapUrl(p) :
   `nmap://route/${mode}?dlat=${p.lat}&dlng=${p.lng}&dname=${enc(p.kr || p.name)}&appname=${appName()}`;
 const placeId = p => (String(p.link || '').match(/place\/(\d+)/) || [])[1];
-const infoUrl = p => placeId(p)
+const infoUrl = p => !ON_PHONE ? webMapUrl(p) : placeId(p)
   ? `nmap://place?id=${placeId(p)}&appname=${appName()}`
   : `nmap://search?query=${enc(p.kr || p.name)}&appname=${appName()}`;
 
@@ -340,6 +343,9 @@ const WX = { 0: ['☀️', 'Clear'], 1: ['🌤️', 'Mostly clear'], 2: ['⛅', 
   71: ['🌨️', 'Light snow'], 73: ['🌨️', 'Snow'], 75: ['❄️', 'Heavy snow'], 80: ['🌦️', 'Showers'], 81: ['🌧️', 'Showers'], 82: ['⛈️', 'Heavy showers'],
   95: ['⛈️', 'Thunderstorm'], 96: ['⛈️', 'Thunderstorm'], 99: ['⛈️', 'Thunderstorm'] };
 async function loadWeather() {
+  // Forecasts only reach about two weeks ahead, and there is nothing to show once the trip is over
+  const daysToStart = (Date.parse(CONFIG.start) - Date.now()) / 864e5;
+  if (daysToStart + CONFIG.days > 15 || daysToStart + CONFIG.days < 0) return;
   const cached = store.get('wx', null);
   if (cached && Date.now() - cached.at < 3 * 3600e3) { state.wx = cached; return; }
   if (cached) state.wx = cached;
@@ -422,7 +428,7 @@ const TYPE_ICONS = [
   [/hanok|village|alley|street|area|dong/i, '🏘️'], [/day trip|suwon|nami|wonju/i, '🚆'],
 ];
 const placeIcon = p => (TYPE_ICONS.find(([re]) => re.test(`${p.type} ${p.name} ${p.notes}`)) || [, '📍'])[1];
-// Original line-drawing doodle (bucket hat traveller) used as the AI itinerary "agent"
+// Original line-drawing doodle (bucket hat traveller) shown at the top of the plan
 const DOODLE = `<svg viewBox="0 0 64 64" class="doodle" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <circle cx="32" cy="37" r="19" fill="var(--card)"/>
   <path d="M15 26c1.5-9 8.5-15 17-15s15.5 6 17 15" fill="var(--t-pink-bg)"/><path d="M9 27c9 3.5 37 3.5 46 0"/>
@@ -605,7 +611,7 @@ function viewTrip() {
       <summary class="sec-h"><span class="sec-i">⚙️</span><span>This phone &amp; settings</span><span class="sec-sub">${esc(who() || 'name not set')}</span></summary>
       <div class="sec-b">
         <div class="props">${row('Name', esc(who() || '—'))}${row('Done', `${done} of ${state.places.length} places`)}${row('Data', esc(syncLabel()))}</div>
-        <div class="actions"><button class="btn" id="set-who">Change name</button><button class="btn" id="refresh">Refresh</button>${CONFIG.sheet ? `<a class="btn" href="${CONFIG.sheet}" target="_blank" rel="noopener">Sheet ↗</a>` : ''}</div>
+        <div class="actions"><button class="btn" id="set-who">Change name</button>${CONFIG.api ? '<button class="btn" id="refresh">Refresh</button>' : ''}${CONFIG.sheet ? `<a class="btn" href="${CONFIG.sheet}" target="_blank" rel="noopener">Sheet ↗</a>` : ''}</div>
       </div>
     </details>`;
 }
@@ -817,8 +823,8 @@ function submitSpend(del) {
 
 // ---------- 🗣️ Korean phrases: tap for a full-screen card to show staff ----------
 const PHRASES = [
-  { id: 'peanuts', icon: '🥜', label: 'Peanut allergy', kr: '저는 땅콩 알레르기가 있어요.\n이 음식에 땅콩이 들어가나요?', en: 'I am allergic to peanuts. Does this food contain peanuts?', alert: true },
   { id: 'tax', icon: '🧾', label: 'Instant tax refund', kr: '택스프리 즉시 환급 되나요?\n여권 여기 있어요.', en: 'Can I get the instant tax refund? Here’s my passport.' },
+  { id: 'veg', icon: '🥬', label: 'Anything without meat?', kr: '고기가 안 들어간 메뉴 있어요?', en: 'Do you have anything without meat?' },
   { id: 'spicy', icon: '🌶️', label: 'Not spicy, please', kr: '안 맵게 해 주세요.', en: 'Not spicy, please.' },
   { id: 'lessspicy', icon: '🌶️', label: 'A little less spicy', kr: '조금 덜 맵게 해 주세요.', en: 'A little less spicy, please.' },
   { id: 'card', icon: '💳', label: 'Can I pay by card?', kr: '카드 결제 되나요?', en: 'Can I pay by card?' },
@@ -933,7 +939,7 @@ function renderMap() {
   if (!map) {
     map = L.map('map', { zoomControl: false, attributionControl: false }).setView([HOTEL_POS.lat, HOTEL_POS.lng], 12);
     // Standard OSM tiles, muted with a CSS filter (style.css); keyless basemaps are scarce
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, crossOrigin: true }).addTo(map);
     L.control.attribution({ position: 'topright', prefix: false }).addAttribution('© OpenStreetMap').addTo(map);
     layer = L.layerGroup().addTo(map);
     storeLayer = L.layerGroup().addTo(map);
@@ -1403,7 +1409,7 @@ function pinAt(where, name = '') {
 }
 
 // ---------- shell ----------
-const PAGES = { today: ['✨', 'AI Itinerary'], map: ['🗺️', 'Map'], nearby: ['📍', 'Nearby'], lists: ['☑️', 'Lists'], trip: ['ℹ️', 'Info'] };
+const PAGES = { today: ['🗓️', 'Plan'], map: ['🗺️', 'Map'], nearby: ['📍', 'Nearby'], lists: ['☑️', 'Lists'], trip: ['ℹ️', 'Info'] };
 function syncLabel() {
   if (state.source === 'live') return `Live from the sheet · ${new Date(state.at).toLocaleString()}`;
   if (state.source === 'saved') return `Saved copy${state.at ? ' · ' + new Date(state.at).toLocaleString() : ''}`;
